@@ -4,410 +4,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e76f00">
+
 <title>Snacknest Kitchen POS</title>
 
 <link rel="icon" type="image/png" href="images/favicon-48.png">
 <link rel="apple-touch-icon" href="images/apple-touch-180.png">
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
-
 <style>
 :root {
-  --primary: #e76f00;
-  --bg: #f5e0d4;
-  --card: #ffffff;
-  --text: #111111;
-  --border: #dddddd;
+  --primary:#e76f00;
+  --bg:#f5e0d4;
+  --card:#fff;
+  --text:#111;
+  --border:#ddd;
 }
 
 body.dark {
-  --bg: #0f1115;
-  --card: #1b1f26;
-  --text: #ffffff;
-  --border: #444444;
+  --bg:#0f1115;
+  --card:#1b1f26;
+  --text:#fff;
+  --border:#444;
 }
 
-* {
-  box-sizing: border-box;
-}
+* {box-sizing:border-box;}
 
 body {
-  margin: 0;
-  font-family: Poppins, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  opacity: 0;
-  animation: fadeIn .8s forwards;
+  margin:0;
+  font-family:Poppins,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  opacity:0;
+  animation:fadeIn .5s forwards;
 }
 
-@keyframes fadeIn {
-  to { opacity: 1; }
-}
+@keyframes fadeIn {to{opacity:1;}}
 
 header {
-  background: rgba(0,0,0,.85);
-  color: white;
-  padding: 16px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,.2);
-  border-radius: 0 0 16px 16px;
-  flex-wrap: wrap;
+  background:rgba(0,0,0,.9);
+  color:white;
+  padding:16px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-radius:0 0 16px 16px;
+  flex-wrap:wrap;
+  gap:10px;
 }
 
-header span {
-  font-size: 19px;
-  font-weight: 700;
-}
+header span {font-size:19px;font-weight:700;}
 
 header button {
-  background: var(--primary);
-  border: none;
-  color: white;
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
+  background:var(--primary);
+  border:0;
+  color:white;
+  padding:9px 16px;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
 }
 
 .container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 16px;
+  max-width:1200px;
+  margin:auto;
+  padding:16px;
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 16px;
-  animation: slideUp .6s;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:16px;
+  align-items:start;
 }
 
 .card {
-  background: var(--card);
-  color: var(--text);
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,.08);
-  max-height: 85vh;
-  overflow: auto;
-}
-
-.category-menu {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.category-menu button {
-  border: none;
-  padding: 11px 20px;
-  border-radius: 9px;
-  background: #ddd;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.category-menu button.active {
-  background: var(--primary);
-  color: white;
-}
-
-.menu-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px dashed var(--border);
-  font-size: 14px;
-}
-
-.menu-item span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-
-.menu-item button {
-  background: var(--primary);
-  color: white;
-  border: none;
-  padding: 7px 12px;
-  border-radius: 7px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.menu-item button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+  background:var(--card);
+  color:var(--text);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+  min-width:0;
 }
 
 .menu {
-  transition: opacity .3s, transform .3s;
+  max-height:85vh;
+  overflow-y:auto;
 }
 
-.fade-out {
-  opacity: 0;
-  transform: translateY(10px);
+.category-menu {
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+  overflow-x:auto;
+  padding-bottom:8px;
 }
 
-.fade-in {
-  opacity: 1;
-  transform: translateY(0);
+.category-menu button {
+  border:0;
+  padding:11px 20px;
+  border-radius:9px;
+  background:#ddd;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+
+.category-menu button.active {
+  background:var(--primary);
+  color:white;
+}
+
+.menu-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px dashed var(--border);
+  font-size:14px;
+}
+
+.menu-item span {
+  flex:1;
+  overflow-wrap:anywhere;
+}
+
+.menu-item button {
+  background:var(--primary);
+  color:white;
+  border:0;
+  padding:7px 12px;
+  border-radius:7px;
+  cursor:pointer;
+  white-space:nowrap;
 }
 
 .bill {
-  font-family: "Roboto Mono", monospace;
-  width: 100%;
-  max-width: 420px;
-  margin: auto;
-  padding: 12px;
-  border: 1px dashed #aaa;
-  background: var(--card);
-  color: var(--text);
+  font-family:"Roboto Mono",Consolas,monospace;
+  width:100%;
 }
 
 .bill-header {
-  text-align: center;
-  margin-bottom: 8px;
+  text-align:center;
+  margin-bottom:8px;
 }
 
 .bill-header img {
-  width: 180px;
-  max-height: 100px;
-  object-fit: contain;
-  display: block;
-  margin: auto;
+  width:180px;
+  max-height:100px;
+  object-fit:contain;
+  display:block;
+  margin:auto;
 }
 
 #billInfo {
-  text-align: center;
-  font-size: 11px;
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
+  text-align:center;
+  font-size:11px;
+  margin-bottom:8px;
+  overflow-wrap:anywhere;
 }
 
-#billInfo p {
-  margin: 2px 0;
-}
+#billInfo p {margin:3px 0;}
 
 .bill table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 11px;
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
 }
 
-.bill th,
-.bill td {
-  padding: 5px 2px;
-  text-align: center;
+.bill th,.bill td {
+  padding:5px 2px;
+  text-align:center;
 }
 
 .bill td.item {
-  text-align: left;
-  overflow-wrap: anywhere;
+  text-align:left;
+  overflow-wrap:anywhere;
 }
 
 .bill tfoot td {
-  border-top: 1px dashed #777;
-  font-weight: bold;
+  border-top:1px dashed #777;
+  font-weight:bold;
 }
 
 .bill-footer {
-  text-align: center;
-  font-size: 11px;
-  margin-top: 8px;
+  text-align:center;
+  font-size:11px;
+  margin-top:8px;
 }
 
 .hr {
-  border-top: 1px dashed #888;
-  margin: 8px 0;
+  border-top:1px dashed #888;
+  margin:8px 0;
 }
 
-.section {
-  margin-top: 12px;
-}
+.section {margin-top:12px;}
 
-input, select {
-  width: 100%;
-  padding: 9px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  margin-bottom: 6px;
-  font-size: 12px;
-  background: var(--card);
-  color: var(--text);
+input,select {
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  margin-bottom:7px;
+  font-size:13px;
+  background:var(--card);
+  color:var(--text);
 }
 
 button.action {
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 5px;
+  width:100%;
+  padding:10px;
+  border:0;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:5px;
 }
 
-.print {
-  background: #111;
-  color: white;
-}
-
-.clear {
-  background: #ccc;
-  color: #111;
-}
+.print {background:#111;color:white;}
+.clear {background:#ccc;color:#111;}
 
 .bill-qty-btn {
-  padding: 3px 7px;
-  margin: 0 2px;
-  border: none;
-  border-radius: 4px;
-  background: var(--primary);
-  color: white;
-  cursor: pointer;
+  padding:3px 7px;
+  margin:0 2px;
+  border:0;
+  border-radius:4px;
+  background:var(--primary);
+  color:white;
+  cursor:pointer;
 }
 
 .delivery-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
 }
 
 .delivery-btns button {
-  flex: 1;
-  min-width: 90px;
-  padding: 8px;
-  border: none;
-  border-radius: 6px;
-  background: #ddd;
-  cursor: pointer;
-  font-size: 11px;
+  flex:1;
+  min-width:90px;
+  padding:8px;
+  border:0;
+  border-radius:6px;
+  background:#ddd;
+  cursor:pointer;
+  font-size:11px;
 }
 
 .delivery-btns button.active {
-  background: var(--primary);
-  color: white;
+  background:var(--primary);
+  color:white;
 }
 
 .gallery-section {
-  margin-top: 20px;
-  background: var(--card);
-  color: var(--text);
-  padding: 16px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,.08);
+  margin-top:20px;
+  background:var(--card);
+  color:var(--text);
+  padding:16px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
 }
 
 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
-  gap: 10px;
-  margin-top: 10px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:10px;
+  margin-top:10px;
 }
 
 .gallery-grid img {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 8px;
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  border-radius:8px;
 }
 
 footer {
-  text-align: center;
-  padding: 20px;
-  background: rgba(0,0,0,.85);
-  color: white;
-  margin-top: 20px;
+  text-align:center;
+  padding:20px;
+  background:rgba(0,0,0,.85);
+  color:white;
+  margin-top:20px;
 }
 
 @media(max-width:768px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card {
-    max-height: none;
-  }
+  .grid {grid-template-columns:1fr;}
+  .menu {max-height:none;}
 }
 
 @media(max-width:480px) {
-  header {
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .category-menu button {
-    padding: 10px 14px;
-  }
+  header {flex-direction:column;}
+  .category-menu button {padding:10px 14px;}
 }
 
 @media print {
-  @page {
-    size: 80mm auto;
-    margin: 3mm;
-  }
+  @page {size:80mm auto;margin:3mm;}
 
   body {
-    background: white;
-    color: black;
-    opacity: 1;
-    animation: none;
+    background:white;
+    color:black;
+    opacity:1;
+    animation:none;
   }
 
-  header,
-  .menu,
-  .section,
-  button,
-  input,
-  select,
-  footer,
-  .gallery-section {
-    display: none !important;
+  header,.menu,.section,button,input,select,
+  footer,.gallery-section {
+    display:none!important;
   }
 
   .container {
-    padding: 0;
-    margin: 0;
-    width: 100%;
+    padding:0;
+    margin:0;
+    width:100%;
   }
 
-  .grid {
-    display: block;
+  .grid {display:block;}
+
+  .card.bill {
+    width:100%;
+    max-width:none;
+    border:0;
+    box-shadow:none;
+    background:white;
+    color:black;
+    padding:0;
   }
 
-  .bill {
-    width: 100%;
-    max-width: none;
-    border: none;
-    box-shadow: none;
-    background: white;
-    color: black;
-    padding: 0;
-  }
-
-  .bill table {
-    font-size: 11px;
-  }
-
-  .bill td.item {
-    text-align: left;
-  }
+  .bill table {font-size:11px;}
 }
 </style>
 </head>
@@ -424,53 +348,33 @@ footer {
 <div class="grid">
 
 <!-- MENU -->
-
 <div class="card menu" id="menuCard">
-
   <h3>Food Menu</h3>
-
   <div class="category-menu" id="categories"></div>
-
   <div id="menu"></div>
-
 </div>
 
 <!-- BILL -->
-
 <div class="card bill">
 
   <div class="bill-header">
-
     <img src="images/logo.png" alt="Snacknest Kitchen">
-
     <p id="billDate"></p>
-
     <p><b>Token #</b> <span id="tokenNo"></span></p>
-
   </div>
 
   <div id="billInfo">
-
     <p><b>Customer:</b> <span id="billCustName">-</span></p>
-
     <p><b>Phone:</b> <span id="billCustPhone">-</span></p>
-
     <p><b>Address:</b> <span id="billCustAddress">-</span></p>
-
     <p><b>Order Type:</b> <span id="billOrderType">-</span></p>
-
     <p><b>Payment:</b> <span id="billPayment">-</span></p>
-
   </div>
 
   <!-- CUSTOMER DETAILS -->
-
   <div class="section">
-
     <input id="custName" placeholder="Customer Name">
-
     <input id="custPhone" placeholder="Phone Number">
-
     <input id="custAddress" placeholder="Address">
 
     <select id="orderType">
@@ -483,31 +387,21 @@ footer {
       <option>Cash</option>
       <option>Online</option>
     </select>
-
   </div>
 
   <!-- TOKEN -->
-
   <div class="section">
-
     <h4>Token Number</h4>
-
-    <input
-      type="number"
-      id="customToken"
-      placeholder="Enter token number (optional)"
-    >
+    <input type="number" id="customToken"
+      placeholder="Enter token number (optional)">
 
     <button class="action print" onclick="applyCustomToken()">
       Set Token
     </button>
-
   </div>
 
   <!-- BILL TABLE -->
-
   <table>
-
     <thead>
       <tr>
         <th>Item</th>
@@ -519,141 +413,87 @@ footer {
     <tbody id="billItems"></tbody>
 
     <tfoot>
-
       <tr>
         <td colspan="2">Subtotal</td>
         <td id="sub">0</td>
       </tr>
-
       <tr>
         <td colspan="2">Delivery</td>
         <td id="delivery">0</td>
       </tr>
-
       <tr>
         <td colspan="2">TOTAL</td>
         <td id="total">0</td>
       </tr>
-
     </tfoot>
-
   </table>
 
   <div class="hr"></div>
 
   <div class="bill-footer">
-
     <p><b>Thank you for your order!</b></p>
-
     <p>0316 2341381</p>
-
     <p>Musharaf Colony, Karachi</p>
-
   </div>
 
   <!-- DELIVERY -->
-
   <div class="section">
-
     <h4>Delivery Charges</h4>
 
     <div class="delivery-btns">
-
-      <button onclick="setDelivery(50,this)">
-        Musharaf - 50
-      </button>
-
-      <button onclick="setDelivery(150,this)">
-        Naval - 150
-      </button>
-
-      <button onclick="setDelivery(200,this)">
-        Others - 200
-      </button>
-
+      <button onclick="setDelivery(50,this)">Musharaf - 50</button>
+      <button onclick="setDelivery(150,this)">Naval - 150</button>
+      <button onclick="setDelivery(200,this)">Others - 200</button>
     </div>
 
-    <input
-      id="customDelivery"
-      type="number"
-      placeholder="Custom Delivery"
-    >
+    <input id="customDelivery" type="number"
+      placeholder="Custom Delivery">
 
-    <button
-      class="action print"
-      onclick="applyCustomDelivery()"
-    >
+    <button class="action print" onclick="applyCustomDelivery()">
       Apply Delivery
     </button>
-
   </div>
 
   <!-- CUSTOM ITEM -->
-
   <div class="section">
-
     <h4>Custom Item</h4>
-
     <input id="customName" placeholder="Item name">
-
-    <input
-      id="customPrice"
-      type="number"
-      placeholder="Price"
-    >
+    <input id="customPrice" type="number" placeholder="Price">
 
     <button class="action print" onclick="addCustomItem()">
       Add Item
     </button>
-
   </div>
 
   <!-- ACTIONS -->
-
-  <button class="action print" onclick="printBill()">
-    Print Bill
-  </button>
-
-  <button class="action print" onclick="shareWhatsApp()">
-    WhatsApp
-  </button>
-
-  <button class="action clear" onclick="clearBill()">
-    Clear Bill
-  </button>
+  <button class="action print" onclick="printBill()">Print Bill</button>
+  <button class="action print" onclick="shareWhatsApp()">WhatsApp</button>
+  <button class="action clear" onclick="clearBill()">Clear Bill</button>
 
 </div>
 </div>
 
 <!-- GALLERY -->
-</div>
-
 <div class="gallery-section">
   <h3>Gallery</h3>
+
   <div class="gallery-grid">
-    <img src="images/png1" alt="Image 1">
-    <img src="images/png2" alt="Image 2">
-    <img src="images/png3" alt="Image 3">
-    <img src="images/png4" alt="Image 4">
-    <img src="images/png5" alt="Image 5">
-    <img src="images/png6" alt="Image 6">
+    <img src="images/png1.png" alt="Image 1">
+    <img src="images/png2.png" alt="Image 2">
+    <img src="images/png3.png" alt="Image 3">
+    <img src="images/png4.png" alt="Image 4">
+    <img src="images/png5.png" alt="Image 5">
+    <img src="images/png6.png" alt="Image 6">
   </div>
 </div>
 
+</div>
 
 <footer>
   Powered by
-  <a
-    href="https://ghufran-shahid-tech.github.io/Personal-Portfolio-/"
-    target="_blank"
-    rel="noopener noreferrer"
-    style="
-      color: #ff8a00;
-      font-weight: 700;
-      text-decoration: none;
-      transition: 0.3s;
-    "
-  >
+  <a href="https://ghufran-shahid-tech.github.io/Personal-Portfolio-/"
+     target="_blank" rel="noopener noreferrer"
+     style="color:#ff8a00;font-weight:700;text-decoration:none;">
     <u>Ghufran Tech</u>
   </a>
 </footer>
@@ -696,7 +536,6 @@ const tokenNo = document.getElementById("tokenNo");
 const menu = document.getElementById("menu");
 const categories = document.getElementById("categories");
 
-
 // ===================================
 // MENU DATA
 // ===================================
@@ -704,73 +543,36 @@ const categories = document.getElementById("categories");
 let menuData = {
 
   "Items": [
-
-    ["Fried Rice Veg", 300],
-
-    ["Fried Rice Chicken", 350],
-
-    ["Chilli Chicken", 400],
-
-    ["Chow Mein", 600],
-
-    ["Zinger", 500],
-
-    ["Zinger with Cheese", 550],
-
-    ["Plain Fries", 100],
-
-    ["Mayo Fries", 150],
-
-    ["Masala Fries", 150],
-
-    ["Shawarma", 250],
-
-    ["Momos", 300],
-
-  
+    ["Fried Rice Veg",300],
+    ["Fried Rice Chicken",350],
+    ["Chilli Chicken",400],
+    ["Chow Mein",600],
+    ["Zinger",500],
+    ["Zinger with Cheese",550],
+    ["Plain Fries",100],
+    ["Mayo Fries",150],
+    ["Masala Fries",150],
+    ["Shawarma",250],
+    ["Momos",300]
   ],
 
   "Combo Deals": [
+    ["[ Combo 1 ] Chilli Chicken + Fried Rice + 1 Cold Drink",650],
 
-    [
-      "[ Combo 1 ] Chilli Chicken + Fried Rice + 1 Cold Drink",
-      650
-    ],
+    ["[ Combo 2 ] 2 Zinger Burgers + Saucy Fries + 2 Cold Drinks",1150],
 
-    [
-      "[ Combo 2 ] 2 Zinger Burgers + Saucy Fries + 2 Cold Drinks",
-      1150
-    ],
+    ["[ Combo 3 ] Cheese Zinger Burger + 1 Cold Drink",550],
 
-    [
-      "[ Combo ] Cheese Zinger Burger + 1 Cold Drink",
-      ],
-    ],
+    ["[ Combo 4 ] Half Momos + Half Chow Mein + 1 Cold Drink",450],
 
-    [
-      "[ Combo 4 ] Half Momos + Half Chow Mein + 1 Cold Drink",
-      450
-    ],
+    ["[ Combo 5 ] Shawarma + Pasta + 2 Cold Drinks",850],
 
-    [
-      "[ Combo 5 ] Shawarma + Pasta + 2 Cold Drinks",
-      850
-    ],
+    ["[ Combo 6 ] Momos + Saucy Fries + 1 Cold Drink",450],
 
-    [
-      "[ Combo 6 ] Momos + Saucy Fries + 1 Cold Drink",
-      450
-    ],
-
-    [
-      " [ Combo 7 ] Taste Trial Deal - Half Momos + Half Chowmein + Half Fried Rice + Half Chilli Chicken + 1 Saucy Fries + 2 Cold Drink",
-      999
-    ],
-
+    ["[ Combo 7 ] Taste Trial Deal - Half Momos + Half Chowmein + Half Fried Rice + Half Chilli Chicken + 1 Saucy Fries + 2 Cold Drinks",999]
   ]
 
 };
-
 
 // ===================================
 // VARIABLES
@@ -778,53 +580,40 @@ let menuData = {
 
 let currentCategory = "Items";
 
-let token = Number(localStorage.getItem("token")) || 0;
+let token = Number(localStorage.getItem("token")) || 1;
 
 let cart = {};
 
 let deliveryCharge = 0;
 
-
 // ===================================
 // INITIALIZE
 // ===================================
 
-window.onload = function() {
-
+window.addEventListener("DOMContentLoaded",function() {
   renderCategories();
-
   renderMenu();
-
   updateDateTime();
-
   renderBill();
+});
 
-};
-
-setInterval(updateDateTime, 1000);
-
+setInterval(updateDateTime,1000);
 
 // ===================================
 // DATE AND TIME
 // ===================================
 
 function updateDateTime() {
-
   billDate.innerText = new Date().toLocaleString();
-
 }
-
 
 // ===================================
 // DARK MODE
 // ===================================
 
 function toggleTheme() {
-
   document.body.classList.toggle("dark");
-
 }
-
 
 // ===================================
 // RENDER CATEGORIES
@@ -840,20 +629,14 @@ function renderCategories() {
 
     button.innerText = category;
 
-    if (category === currentCategory) {
-
+    if(category === currentCategory) {
       button.classList.add("active");
-
     }
 
     button.onclick = function() {
-
       currentCategory = category;
-
       renderCategories();
-
       renderMenu();
-
     };
 
     categories.appendChild(button);
@@ -862,107 +645,66 @@ function renderCategories() {
 
 }
 
-
 // ===================================
 // RENDER MENU
 // ===================================
 
 function renderMenu() {
 
-  menu.classList.remove("fade-in");
+  menu.innerHTML = "";
 
-  menu.classList.add("fade-out");
+  menuData[currentCategory].forEach(item => {
 
-  setTimeout(() => {
+    let name = item[0];
+    let price = item[1];
 
-    menu.innerHTML = "";
+    let quantity = cart[name]?.qty || 0;
 
-    menuData[currentCategory].forEach(item => {
+    let itemDiv = document.createElement("div");
+    itemDiv.className = "menu-item";
 
-      let name = item[0];
+    let itemName = document.createElement("span");
 
-      let price = item[1];
+    itemName.textContent = name + " - PKR " + price;
 
-      let quantity = cart[name]?.qty || 0;
+    let addButton = document.createElement("button");
 
-      let itemDiv = document.createElement("div");
+    addButton.textContent = quantity
+      ? "Add (" + quantity + ")"
+      : "Add";
 
-      itemDiv.className = "menu-item";
+    addButton.onclick = function() {
+      addItem(name,price);
+    };
 
-      let itemName = document.createElement("span");
+    itemDiv.appendChild(itemName);
+    itemDiv.appendChild(addButton);
 
-      if (price === null) {
+    menu.appendChild(itemDiv);
 
-        itemName.textContent = name + " - Price Pending";
-
-      } else {
-
-        itemName.textContent = name + " - PKR " + price;
-
-      }
-
-      let addButton = document.createElement("button");
-
-      if (price === null) {
-
-        addButton.textContent = "Pending";
-
-        addButton.disabled = true;
-
-      } else {
-
-        addButton.textContent = quantity
-          ? "Add (" + quantity + ")"
-          : "Add";
-
-        addButton.onclick = function() {
-
-          addItem(name, price);
-
-        };
-
-      }
-
-      itemDiv.appendChild(itemName);
-
-      itemDiv.appendChild(addButton);
-
-      menu.appendChild(itemDiv);
-
-    });
-
-    menu.classList.remove("fade-out");
-
-    menu.classList.add("fade-in");
-
-  }, 150);
+  });
 
 }
-
 
 // ===================================
 // ADD ITEM
 // ===================================
 
-function addItem(name, price) {
+function addItem(name,price) {
 
-  if (!cart[name]) {
-
+  if(!cart[name]) {
     cart[name] = {
-      qty: 0,
-      price: price
+      qty:0,
+      price:price
     };
-
   }
 
   cart[name].qty++;
 
   renderBill();
-
   renderMenu();
 
 }
-
 
 // ===================================
 // CUSTOM ITEM
@@ -971,25 +713,19 @@ function addItem(name, price) {
 function addCustomItem() {
 
   let name = customName.value.trim();
-
   let price = Number(customPrice.value);
 
-  if (!name || !Number.isFinite(price) || price <= 0) {
-
+  if(!name || !Number.isFinite(price) || price <= 0) {
     alert("Enter valid item name and price!");
-
     return;
-
   }
 
-  addItem(name, price);
+  addItem(name,price);
 
   customName.value = "";
-
   customPrice.value = "";
 
 }
-
 
 // ===================================
 // RENDER BILL
@@ -1001,10 +737,9 @@ function renderBill() {
 
   let subtotal = 0;
 
-  for (let name in cart) {
+  for(let name in cart) {
 
     let item = cart[name];
-
     let amount = item.qty * item.price;
 
     subtotal += amount;
@@ -1012,51 +747,40 @@ function renderBill() {
     let row = document.createElement("tr");
 
     let nameCell = document.createElement("td");
-
     nameCell.className = "item";
-
     nameCell.textContent = name;
 
     let qtyCell = document.createElement("td");
 
     let minusButton = document.createElement("button");
-
     minusButton.className = "bill-qty-btn";
-
     minusButton.textContent = "-";
 
     minusButton.onclick = function() {
-
-      updateQty(name, -1);
-
+      updateQty(name,-1);
     };
 
     let plusButton = document.createElement("button");
-
     plusButton.className = "bill-qty-btn";
-
     plusButton.textContent = "+";
 
     plusButton.onclick = function() {
-
-      updateQty(name, 1);
-
+      updateQty(name,1);
     };
 
     qtyCell.appendChild(minusButton);
 
-    qtyCell.appendChild(document.createTextNode(" " + item.qty + " "));
+    qtyCell.appendChild(
+      document.createTextNode(" " + item.qty + " ")
+    );
 
     qtyCell.appendChild(plusButton);
 
     let amountCell = document.createElement("td");
-
     amountCell.textContent = amount;
 
     row.appendChild(nameCell);
-
     row.appendChild(qtyCell);
-
     row.appendChild(amountCell);
 
     billItems.appendChild(row);
@@ -1064,57 +788,43 @@ function renderBill() {
   }
 
   sub.innerText = subtotal;
-
   delivery.innerText = deliveryCharge;
-
   total.innerText = subtotal + deliveryCharge;
 
-
-  // CUSTOMER INFORMATION
-
   billCustName.innerText = custName.value || "-";
-
   billCustPhone.innerText = custPhone.value || "-";
-
   billCustAddress.innerText = custAddress.value || "-";
-
   billOrderType.innerText = orderType.value || "-";
-
   billPayment.innerText = paymentMethod.value || "-";
 
   tokenNo.innerText = token;
 
 }
 
-
 // ===================================
 // UPDATE QUANTITY
 // ===================================
 
-function updateQty(name, change) {
+function updateQty(name,change) {
 
-  if (!cart[name]) return;
+  if(!cart[name]) return;
 
   cart[name].qty += change;
 
-  if (cart[name].qty <= 0) {
-
+  if(cart[name].qty <= 0) {
     delete cart[name];
-
   }
 
   renderBill();
-
   renderMenu();
 
 }
-
 
 // ===================================
 // DELIVERY CHARGES
 // ===================================
 
-function setDelivery(value, button) {
+function setDelivery(value,button) {
 
   deliveryCharge = value;
 
@@ -1129,15 +839,14 @@ function setDelivery(value, button) {
 
 }
 
-
 function applyCustomDelivery() {
 
   let value = Number(customDelivery.value);
 
-  if (!Number.isFinite(value) || value < 0) {
+  if(customDelivery.value === "" ||
+     !Number.isFinite(value) || value < 0) {
 
     alert("Enter a valid delivery charge!");
-
     return;
 
   }
@@ -1151,7 +860,6 @@ function applyCustomDelivery() {
 
 }
 
-
 // ===================================
 // CUSTOM TOKEN
 // ===================================
@@ -1160,14 +868,12 @@ function applyCustomToken() {
 
   let value = Number(customToken.value);
 
-  if (
-    Number.isInteger(value) &&
-    value >= 0
-  ) {
+  if(Number.isInteger(value) &&
+     value >= 0 && customToken.value !== "") {
 
     token = value;
 
-    localStorage.setItem("token", token);
+    localStorage.setItem("token",token);
 
     renderBill();
 
@@ -1179,19 +885,15 @@ function applyCustomToken() {
 
 }
 
-
 // ===================================
 // PRINT BILL
 // ===================================
 
 function printBill() {
 
-  if (Object.keys(cart).length === 0) {
-
+  if(Object.keys(cart).length === 0) {
     alert("Please add items first!");
-
     return;
-
   }
 
   renderBill();
@@ -1200,12 +902,11 @@ function printBill() {
 
   token++;
 
-  localStorage.setItem("token", token);
+  localStorage.setItem("token",token);
 
   clearBill();
 
 }
-
 
 // ===================================
 // WHATSAPP
@@ -1213,66 +914,44 @@ function printBill() {
 
 function shareWhatsApp() {
 
-  if (Object.keys(cart).length === 0) {
-
+  if(Object.keys(cart).length === 0) {
     alert("Please add items first!");
-
     return;
-
   }
 
   let message =
-
     "*SNACKNEST KITCHEN*\n" +
-
     "Token #: " + token + "\n" +
-
     "Date: " + new Date().toLocaleString() + "\n\n" +
+    "Customer: " + (custName.value || "-") + "\n" +
+    "Phone: " + (custPhone.value || "-") + "\n" +
+    "Address: " + (custAddress.value || "-") + "\n" +
+    "Order Type: " + orderType.value + "\n" +
+    "Payment: " + paymentMethod.value + "\n\n" +
+    "*ORDER DETAILS*\n";
 
-    "Customer: " + custName.value + "\n" +
-
-    "Phone: " + custPhone.value + "\n" +
-
-    "Address: " + custAddress.value + "\n" +
-
-    "Order: " + orderType.value + "\n" +
-
-    "Payment: " + paymentMethod.value + "\n\n";
-
-  let subtotal = 0;
-
-  for (let name in cart) {
+  for(let name in cart) {
 
     let item = cart[name];
 
-    let amount = item.qty * item.price;
-
-    subtotal += amount;
-
-    message +=
-
-      name + " x " + item.qty +
-
-      " = PKR " + amount + "\n";
+    message += name + " x " + item.qty +
+      " = PKR " + (item.qty * item.price) + "\n";
 
   }
 
   message +=
-
-    "\nSubtotal: PKR " + subtotal +
-
+    "\nSubtotal: PKR " + sub.innerText +
     "\nDelivery: PKR " + deliveryCharge +
+    "\n*TOTAL: PKR " + total.innerText + "*" +
+    "\n\nThank you for your order!" +
+    "\nSnacknest Kitchen";
 
-    "\n*TOTAL: PKR " + (subtotal + deliveryCharge) + "*" +
+  let whatsappURL =
+    "https://wa.me/?text=" + encodeURIComponent(message);
 
-    "\n\nThank you for ordering from Snacknest Kitchen!";
-
-  let url = "https://wa.me/?text=" + encodeURIComponent(message);
-
-  window.open(url, "_blank");
+  window.open(whatsappURL,"_blank");
 
 }
-
 
 // ===================================
 // CLEAR BILL
@@ -1281,35 +960,28 @@ function shareWhatsApp() {
 function clearBill() {
 
   cart = {};
-
   deliveryCharge = 0;
 
   custName.value = "";
-
   custPhone.value = "";
-
   custAddress.value = "";
 
   customDelivery.value = "";
-
   customToken.value = "";
 
   customName.value = "";
-
   customPrice.value = "";
 
   document.querySelectorAll(".delivery-btns button")
     .forEach(btn => btn.classList.remove("active"));
 
   renderBill();
-
   renderMenu();
 
 }
 
-
 // ===================================
-// CUSTOMER LIVE UPDATE
+// UPDATE BILL ON CUSTOMER INPUT
 // ===================================
 
 [
@@ -1320,9 +992,8 @@ function clearBill() {
   paymentMethod
 ].forEach(element => {
 
-  element.addEventListener("input", renderBill);
-
-  element.addEventListener("change", renderBill);
+  element.addEventListener("input",renderBill);
+  element.addEventListener("change",renderBill);
 
 });
 
