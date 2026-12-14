@@ -1,1335 +1,515 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e76f00">
+<meta name="description" content="Snacknest Kitchen POS for food orders, combo deals, billing and receipts.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snacknest POS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Snacknest Kitchen POS</title>
-
-<link rel="icon" type="image/png" href="images/favicon-48.png">
-<link rel="apple-touch-icon" href="images/apple-touch-180.png">
-
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-:root {
-  --primary: #e76f00;
-  --bg: #f5e0d4;
-  --card: #ffffff;
-  --text: #111111;
-  --border: #dddddd;
-}
-
-body.dark {
-  --bg: #0f1115;
-  --card: #1b1f26;
-  --text: #ffffff;
-  --border: #444444;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Poppins, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  opacity: 0;
-  animation: fadeIn .8s forwards;
-}
-
-@keyframes fadeIn {
-  to { opacity: 1; }
-}
-
-header {
-  background: rgba(0,0,0,.85);
-  color: white;
-  padding: 16px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,.2);
-  border-radius: 0 0 16px 16px;
-  flex-wrap: wrap;
-}
-
-header span {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-header button {
-  background: var(--primary);
-  border: none;
-  color: white;
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 16px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 16px;
-  animation: slideUp .6s;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.card {
-  background: var(--card);
-  color: var(--text);
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,.08);
-  max-height: 85vh;
-  overflow: auto;
-}
-
-.category-menu {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.category-menu button {
-  border: none;
-  padding: 11px 20px;
-  border-radius: 9px;
-  background: #ddd;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.category-menu button.active {
-  background: var(--primary);
-  color: white;
-}
-
-.menu-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px dashed var(--border);
-  font-size: 14px;
-}
-
-.menu-item span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-
-.menu-item button {
-  background: var(--primary);
-  color: white;
-  border: none;
-  padding: 7px 12px;
-  border-radius: 7px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.menu-item button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.menu {
-  transition: opacity .3s, transform .3s;
-}
-
-.fade-out {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.fade-in {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.bill {
-  font-family: "Roboto Mono", monospace;
-  width: 100%;
-  max-width: 420px;
-  margin: auto;
-  padding: 12px;
-  border: 1px dashed #aaa;
-  background: var(--card);
-  color: var(--text);
-}
-
-.bill-header {
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.bill-header img {
-  width: 180px;
-  max-height: 100px;
-  object-fit: contain;
-  display: block;
-  margin: auto;
-}
-
-#billInfo {
-  text-align: center;
-  font-size: 11px;
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
-}
-
-#billInfo p {
-  margin: 2px 0;
-}
-
-.bill table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 11px;
-}
-
-.bill th,
-.bill td {
-  padding: 5px 2px;
-  text-align: center;
-}
-
-.bill td.item {
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-.bill tfoot td {
-  border-top: 1px dashed #777;
-  font-weight: bold;
-}
-
-.bill-footer {
-  text-align: center;
-  font-size: 11px;
-  margin-top: 8px;
-}
-
-.hr {
-  border-top: 1px dashed #888;
-  margin: 8px 0;
-}
-
-.section {
-  margin-top: 12px;
-}
-
-input, select {
-  width: 100%;
-  padding: 9px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  margin-bottom: 6px;
-  font-size: 12px;
-  background: var(--card);
-  color: var(--text);
-}
-
-button.action {
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 5px;
-}
-
-.print {
-  background: #111;
-  color: white;
-}
-
-.clear {
-  background: #ccc;
-  color: #111;
-}
-
-.bill-qty-btn {
-  padding: 3px 7px;
-  margin: 0 2px;
-  border: none;
-  border-radius: 4px;
-  background: var(--primary);
-  color: white;
-  cursor: pointer;
-}
-
-.delivery-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.delivery-btns button {
-  flex: 1;
-  min-width: 90px;
-  padding: 8px;
-  border: none;
-  border-radius: 6px;
-  background: #ddd;
-  cursor: pointer;
-  font-size: 11px;
-}
-
-.delivery-btns button.active {
-  background: var(--primary);
-  color: white;
-}
-
-.gallery-section {
-  margin-top: 20px;
-  background: var(--card);
-  color: var(--text);
-  padding: 16px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,.08);
-}
-
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.gallery-grid img {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-footer {
-  text-align: center;
-  padding: 20px;
-  background: rgba(0,0,0,.85);
-  color: white;
-  margin-top: 20px;
-}
-
-@media(max-width:768px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card {
-    max-height: none;
-  }
-}
-
-@media(max-width:480px) {
-  header {
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .category-menu button {
-    padding: 10px 14px;
-  }
-}
-
-@media print {
-  @page {
-    size: 80mm auto;
-    margin: 3mm;
-  }
-
-  body {
-    background: white;
-    color: black;
-    opacity: 1;
-    animation: none;
-  }
-
-  header,
-  .menu,
-  .section,
-  button,
-  input,
-  select,
-  footer,
-  .gallery-section {
-    display: none !important;
-  }
-
-  .container {
-    padding: 0;
-    margin: 0;
-    width: 100%;
-  }
-
-  .grid {
-    display: block;
-  }
-
-  .bill {
-    width: 100%;
-    max-width: none;
-    border: none;
-    box-shadow: none;
-    background: white;
-    color: black;
-    padding: 0;
-  }
-
-  .bill table {
-    font-size: 11px;
-  }
-
-  .bill td.item {
-    text-align: left;
-  }
+:root{--primary:#e76f00;--bg:#f5e0d4;--card:#fff;--text:#111;--border:#ddd;--muted:#666}
+body.dark{--bg:#0f1115;--card:#1b1f26;--text:#fff;--border:#444;--muted:#bbb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,sans-serif;background:var(--bg);color:var(--text);opacity:0;animation:fadeIn .5s forwards}
+@keyframes fadeIn{to{opacity:1}}
+header{background:rgba(0,0,0,.9);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 12px #0003}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand img{width:38px;height:38px;border-radius:10px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+header button,.header-btn{background:var(--primary);border:0;color:white;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+#installBtn{display:none}
+.container{max-width:1250px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px}
+.card{background:var(--card);color:var(--text);border-radius:15px;padding:16px;box-shadow:0 8px 24px #00000012;min-width:0}
+.menu-card{max-height:85vh;overflow:auto}
+.category-menu{display:flex;gap:10px;margin-bottom:14px}
+.category-menu button{border:0;padding:10px 18px;border-radius:9px;background:#ddd;color:#111;font-weight:700;cursor:pointer}
+.category-menu button.active{background:var(--primary);color:#fff}
+.menu-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.menu-item span{flex:1;overflow-wrap:anywhere}
+.menu-item button{background:var(--primary);color:white;border:0;padding:7px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.menu-item button:disabled{background:#aaa;cursor:not-allowed}
+.bill{font-family:"Roboto Mono",monospace;max-width:470px;width:100%;margin:auto}
+.bill-header{text-align:center;margin-bottom:8px}
+.bill-header img{width:160px;max-height:90px;object-fit:contain;display:block;margin:auto}
+#billInfo{text-align:center;font-size:11px;margin-bottom:8px;overflow-wrap:anywhere}
+#billInfo p{margin:2px 0}
+.bill table{width:100%;border-collapse:collapse;font-size:11px}
+.bill th,.bill td{padding:5px 2px;text-align:center;overflow-wrap:anywhere}
+.bill td.item{text-align:left}
+.bill tfoot td{border-top:1px dashed #777;font-weight:bold}
+.bill-footer{text-align:center;font-size:11px;margin-top:8px}
+.hr{border-top:1px dashed #888;margin:8px 0}
+.section{margin-top:12px}
+.section h4{margin:8px 0}
+input,select{width:100%;padding:9px;border-radius:6px;border:1px solid #ccc;margin-bottom:6px;font-size:12px;background:var(--card);color:var(--text)}
+button.action{width:100%;padding:10px;border:0;border-radius:8px;font-weight:600;cursor:pointer;margin-top:5px}
+.print{background:#111;color:#fff}.clear{background:#ccc;color:#111}
+.bill-qty-btn{padding:3px 7px;margin:0 2px;border:0;border-radius:4px;background:var(--primary);color:white;cursor:pointer}
+.delivery-btns{display:flex;flex-wrap:wrap;gap:6px}
+.delivery-btns button{flex:1;min-width:85px;padding:8px;border:0;border-radius:6px;background:#ddd;color:#111;cursor:pointer;font-size:11px}
+.delivery-btns button.active{background:var(--primary);color:white}
+.gallery-section{margin-top:20px}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.gallery-grid img{width:100%;height:145px;object-fit:cover;border-radius:8px}
+footer{text-align:center;padding:20px;background:#111;color:white;margin-top:20px}
+footer a{color:#ff8a00;font-weight:700;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.install-note{display:none;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--card);box-shadow:0 4px 14px #0001;font-size:13px}
+.install-note button{border:0;background:var(--primary);color:#fff;padding:7px 12px;border-radius:7px;margin-left:8px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.menu-card{max-height:none}.bill{max-width:none}}
+@media(max-width:480px){header{align-items:flex-start}.brand{font-size:16px}.header-actions{width:100%}.header-actions button{flex:1}.category-menu button{flex:1;padding:10px 8px}}
+@media print{
+ @page{size:80mm auto;margin:3mm}
+ body{background:#fff;color:#000;opacity:1;animation:none}
+ header,.menu-card,.section,.gallery-section,footer,.install-note,.header-actions{display:none!important}
+ .container{padding:0;margin:0;width:100%}.grid{display:block}
+ .bill{width:100%;max-width:none;border:0;box-shadow:none;background:#fff;color:#000;padding:0}
+ .bill table{font-size:11px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <span>SNACKNEST KITCHEN POS</span>
-  <button onclick="toggleTheme()">Toggle Theme</button>
+  <div class="brand">
+    <img src="./icons/icon-192.png" alt="Snacknest app icon">
+    <span>SNACKNEST KITCHEN POS</span>
+  </div>
+  <div class="header-actions">
+    <button id="installBtn" type="button">Install App</button>
+    <button type="button" onclick="toggleTheme()">Toggle Theme</button>
+  </div>
 </header>
 
 <div class="container">
-
-<div class="grid">
-
-<!-- MENU -->
-
-<div class="card menu" id="menuCard">
-
-  <h3>Food Menu</h3>
-
-  <div class="category-menu" id="categories"></div>
-
-  <div id="menu"></div>
-
-</div>
-
-<!-- BILL -->
-
-<div class="card bill">
-
-  <div class="bill-header">
-
-    <img src="images/logo.png" alt="Snacknest Kitchen">
-
-    <p id="billDate"></p>
-
-    <p><b>Token #</b> <span id="tokenNo"></span></p>
-
+  <div class="install-note" id="iosInstallNote">
+    To install on iPhone/iPad: tap Share, then choose <b>Add to Home Screen</b>.
   </div>
 
-  <div id="billInfo">
-
-    <p><b>Customer:</b> <span id="billCustName">-</span></p>
-
-    <p><b>Phone:</b> <span id="billCustPhone">-</span></p>
-
-    <p><b>Address:</b> <span id="billCustAddress">-</span></p>
-
-    <p><b>Order Type:</b> <span id="billOrderType">-</span></p>
-
-    <p><b>Payment:</b> <span id="billPayment">-</span></p>
-
-  </div>
-
-  <!-- CUSTOMER DETAILS -->
-
-  <div class="section">
-
-    <input id="custName" placeholder="Customer Name">
-
-    <input id="custPhone" placeholder="Phone Number">
-
-    <input id="custAddress" placeholder="Address">
-
-    <select id="orderType">
-      <option>Dine-in</option>
-      <option>Takeaway</option>
-      <option>Delivery</option>
-    </select>
-
-    <select id="paymentMethod">
-      <option>Cash</option>
-      <option>Online</option>
-    </select>
-
-  </div>
-
-  <!-- TOKEN -->
-
-  <div class="section">
-
-    <h4>Token Number</h4>
-
-    <input
-      type="number"
-      id="customToken"
-      placeholder="Enter token number (optional)"
-    >
-
-    <button class="action print" onclick="applyCustomToken()">
-      Set Token
-    </button>
-
-  </div>
-
-  <!-- BILL TABLE -->
-
-  <table>
-
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th>Qty</th>
-        <th>Amount</th>
-      </tr>
-    </thead>
-
-    <tbody id="billItems"></tbody>
-
-    <tfoot>
-
-      <tr>
-        <td colspan="2">Subtotal</td>
-        <td id="sub">0</td>
-      </tr>
-
-      <tr>
-        <td colspan="2">Delivery</td>
-        <td id="delivery">0</td>
-      </tr>
-
-      <tr>
-        <td colspan="2">TOTAL</td>
-        <td id="total">0</td>
-      </tr>
-
-    </tfoot>
-
-  </table>
-
-  <div class="hr"></div>
-
-  <div class="bill-footer">
-
-    <p><b>Thank you for your order!</b></p>
-
-    <p>0316 2341381</p>
-
-    <p>Musharaf Colony, Karachi</p>
-
-  </div>
-
-  <!-- DELIVERY -->
-
-  <div class="section">
-
-    <h4>Delivery Charges</h4>
-
-    <div class="delivery-btns">
-
-      <button onclick="setDelivery(50,this)">
-        Musharaf - 50
-      </button>
-
-      <button onclick="setDelivery(150,this)">
-        Naval - 150
-      </button>
-
-      <button onclick="setDelivery(200,this)">
-        Others - 200
-      </button>
-
+  <div class="grid">
+    <div class="card menu-card">
+      <h3>Food Menu</h3>
+      <div class="category-menu" id="categories"></div>
+      <div id="menu"></div>
     </div>
 
-    <input
-      id="customDelivery"
-      type="number"
-      placeholder="Custom Delivery"
-    >
+    <div class="card bill">
+      <div class="bill-header">
+        <img src="./icons/icon-192.png" alt="Snacknest Kitchen">
+        <h3>SNACKNEST KITCHEN</h3>
+        <p id="billDate"></p>
+        <p><b>Token #</b> <span id="tokenNo"></span></p>
+      </div>
 
-    <button
-      class="action print"
-      onclick="applyCustomDelivery()"
-    >
-      Apply Delivery
-    </button>
+      <div id="billInfo">
+        <p><b>Customer:</b> <span id="billCustName">-</span></p>
+        <p><b>Phone:</b> <span id="billCustPhone">-</span></p>
+        <p><b>Address:</b> <span id="billCustAddress">-</span></p>
+        <p><b>Order Type:</b> <span id="billOrderType">-</span></p>
+        <p><b>Payment:</b> <span id="billPayment">-</span></p>
+      </div>
 
+      <div class="section">
+        <input id="custName" placeholder="Customer Name">
+        <input id="custPhone" placeholder="Phone Number">
+        <input id="custAddress" placeholder="Address">
+        <select id="orderType"><option>Dine-in</option><option>Takeaway</option><option>Delivery</option></select>
+        <select id="paymentMethod"><option>Cash</option><option>Online</option></select>
+      </div>
+
+      <div class="section">
+        <h4>Token Number</h4>
+        <input type="number" id="customToken" placeholder="Enter token number (optional)">
+        <button class="action print" onclick="applyCustomToken()">Set Token</button>
+      </div>
+
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
+        <tbody id="billItems"></tbody>
+        <tfoot>
+          <tr><td colspan="2">Subtotal</td><td id="sub">0</td></tr>
+          <tr><td colspan="2">Delivery</td><td id="delivery">0</td></tr>
+          <tr><td colspan="2">TOTAL (PKR)</td><td id="total">0</td></tr>
+        </tfoot>
+      </table>
+
+      <div class="hr"></div>
+      <div class="bill-footer">
+        <p><b>Thank you for your order!</b></p>
+        <p>0316 2341381</p>
+        <p>Musharaf Colony, Karachi</p>
+      </div>
+
+      <div class="section">
+        <h4>Delivery Charges</h4>
+        <div class="delivery-btns">
+          <button onclick="setDelivery(50,this)">Musharaf - 50</button>
+          <button onclick="setDelivery(150,this)">Naval - 150</button>
+          <button onclick="setDelivery(200,this)">Others - 200</button>
+        </div>
+        <input id="customDelivery" type="number" min="0" placeholder="Custom Delivery">
+        <button class="action print" onclick="applyCustomDelivery()">Apply Delivery</button>
+      </div>
+
+      <div class="section">
+        <h4>Custom Item</h4>
+        <input id="customName" placeholder="Item name">
+        <input id="customPrice" type="number" min="1" placeholder="Price">
+        <button class="action print" onclick="addCustomItem()">Add Item</button>
+      </div>
+
+      <button class="action print" onclick="printBill()">Print Bill</button>
+      <button class="action print" onclick="shareWhatsApp()">WhatsApp</button>
+      <button class="action clear" onclick="clearBill()">Clear Bill</button>
+    </div>
   </div>
 
-  <!-- CUSTOM ITEM -->
-
-  <div class="section">
-
-    <h4>Custom Item</h4>
-
-    <input id="customName" placeholder="Item name">
-
-    <input
-      id="customPrice"
-      type="number"
-      placeholder="Price"
-    >
-
-    <button class="action print" onclick="addCustomItem()">
-      Add Item
-    </button>
-
+  <div class="card gallery-section">
+    <h3>Gallery</h3>
+    <div class="gallery-grid">
+      <img src="images/png1.png" alt="Food image 1">
+      <img src="images/png2.png" alt="Food image 2">
+      <img src="images/png3.png" alt="Food image 3">
+      <img src="images/png4.png" alt="Food image 4">
+      <img src="images/png5.png" alt="Food image 5">
+      <img src="images/png6.png" alt="Food image 6">
+    </div>
   </div>
-
-  <!-- ACTIONS -->
-
-  <button class="action print" onclick="printBill()">
-    Print Bill
-  </button>
-
-  <button class="action print" onclick="shareWhatsApp()">
-    WhatsApp
-  </button>
-
-  <button class="action clear" onclick="clearBill()">
-    Clear Bill
-  </button>
-
-</div>
-</div>
-
-
-<div class="gallery-section">
-  <h3>Gallery</h3>
-  <div class="gallery-grid">
-    <img src="images/png1" alt="Image 1">
-    <img src="images/png2" alt="Image 2">
-    <img src="images/png3" alt="Image 3">
-    <img src="images/png4" alt="Image 4">
-    <img src="images/png5" alt="Image 5">
-    <img src="images/png6" alt="Image 6">
-  </div>
-</div>
 </div>
 
 <footer>
   Powered by
-  <a
-    href="https://ghufran-shahid-tech.github.io/Personal-Portfolio-/"
-    target="_blank"
-    rel="noopener noreferrer"
-    style="
-      color: #ff8a00;
-      font-weight: 700;
-      text-decoration: none;
-      transition: 0.3s;
-    "
-  >
-    Ghufran Tech
-  </a>
+  <a href="https://ghufran-shahid-tech.github.io/Personal-Portfolio-/" target="_blank" rel="noopener noreferrer">Ghufran Tech</a>
 </footer>
-  
 
 <script>
+"use strict";
 
-// ===================================
-// ELEMENTS
-// ===================================
+const $ = id => document.getElementById(id);
+const custName = $("custName");
+const custPhone = $("custPhone");
+const custAddress = $("custAddress");
+const orderType = $("orderType");
+const paymentMethod = $("paymentMethod");
+const customName = $("customName");
+const customPrice = $("customPrice");
+const customDelivery = $("customDelivery");
+const customToken = $("customToken");
+const billItems = $("billItems");
+const menu = $("menu");
+const categories = $("categories");
 
-const custName = document.getElementById("custName");
-const custPhone = document.getElementById("custPhone");
-const custAddress = document.getElementById("custAddress");
-
-const orderType = document.getElementById("orderType");
-const paymentMethod = document.getElementById("paymentMethod");
-
-const customName = document.getElementById("customName");
-const customPrice = document.getElementById("customPrice");
-
-const customDelivery = document.getElementById("customDelivery");
-const customToken = document.getElementById("customToken");
-
-const billCustName = document.getElementById("billCustName");
-const billCustPhone = document.getElementById("billCustPhone");
-const billCustAddress = document.getElementById("billCustAddress");
-
-const billOrderType = document.getElementById("billOrderType");
-const billPayment = document.getElementById("billPayment");
-
-const billDate = document.getElementById("billDate");
-const billItems = document.getElementById("billItems");
-
-const sub = document.getElementById("sub");
-const delivery = document.getElementById("delivery");
-const total = document.getElementById("total");
-
-const tokenNo = document.getElementById("tokenNo");
-
-const menu = document.getElementById("menu");
-const categories = document.getElementById("categories");
-
-
-// ===================================
-// MENU DATA
-// ===================================
-
-let menuData = {
-
+const menuData = {
   "Items": [
-
-    ["Fried Rice Veg", 300],
-
-    ["Fried Rice Chicken", 350],
-
-    ["Chilli Chicken", 400],
-
-    ["Chow Mein", 600],
-
-    ["Zinger", 500],
-
-    ["Zinger with Cheese", 550],
-
-    ["Plain Fries", 100],
-
-    ["Mayo Fries", 150],
-
-    ["Masala Fries", 150],
-
-    ["Shawarma", 250],
-
-    ["Momos", 300],
-
-    ["Soft Drink 300ml", null],
-
-    ["Soft Drink 500ml", null],
-
-    ["Soft Drink 1L", null],
-
-    ["Soft Drink 1.5L", null],
-
-    ["Soft Drink 2.5L", null]
-
+    ["Fried Rice Veg",300],
+    ["Fried Rice Chicken",350],
+    ["Chilli Chicken",400],
+    ["Chow Mein",600],
+    ["Zinger",500],
+    ["Zinger with Cheese",550],
+    ["Plain Fries",100],
+    ["Mayo Fries",150],
+    ["Masala Fries",150],
+    ["Shawarma",250],
+    ["Momos",300],
+    ["Soft Drink 300ml",null],
+    ["Soft Drink 500ml",null],
+    ["Soft Drink 1L",null],
+    ["Soft Drink 1.5L",null],
+    ["Soft Drink 2.5L",null]
   ],
-
   "Combo Deals": [
-
-    [
-      "Combo 1 - Chilli Chicken + Fried Rice + 1 Cold Drink",
-      650
-    ],
-
-    [
-      "Combo 2 - 2 Zinger Burgers + Saucy Fries + 2 Cold Drinks",
-      1150
-    ],
-
-    [
-      "Combo 3 - Cheese Zinger Burger + 1 Cold Drink",
-      550
-    ],
-
-    [
-      "Combo 4 - Half Momos + Half Chow Mein + 1 Cold Drink",
-      450
-    ],
-
-    [
-      "Combo 5 - Shawarma + Pasta + 2 Cold Drinks",
-      850
-    ],
-
-    [
-      "Combo 6 - Momos + Saucy Fries + 1 Cold Drink",
-      450
-    ]
-
+    ["Combo 1 - Chilli Chicken + Fried Rice + 1 Cold Drink",650],
+    ["Combo 2 - 2 Zinger Burgers + Saucy Fries + 2 Cold Drinks",1150],
+    ["Combo 3 - Cheese Zinger Burger + 1 Cold Drink",550],
+    ["Combo 4 - Half Momos + Half Chow Mein + 1 Cold Drink",450],
+    ["Combo 5 - Shawarma + Pasta + 2 Cold Drinks",850],
+    ["Combo 6 - Momos + Saucy Fries + 1 Cold Drink",450]
   ]
-
 };
-
-
-// ===================================
-// VARIABLES
-// ===================================
 
 let currentCategory = "Items";
-
-let token = Number(localStorage.getItem("token")) || 0;
-
+let token = Number(localStorage.getItem("snacknest-token")) || 1;
 let cart = {};
-
 let deliveryCharge = 0;
 
-
-// ===================================
-// INITIALIZE
-// ===================================
-
-window.onload = function() {
-
-  renderCategories();
-
-  renderMenu();
-
-  updateDateTime();
-
-  renderBill();
-
-};
-
-setInterval(updateDateTime, 1000);
-
-
-// ===================================
-// DATE AND TIME
-// ===================================
+function money(value) {
+  return "PKR " + Number(value).toLocaleString("en-PK");
+}
 
 function updateDateTime() {
-
-  billDate.innerText = new Date().toLocaleString();
-
+  $("billDate").textContent = new Date().toLocaleString();
 }
-
-
-// ===================================
-// DARK MODE
-// ===================================
 
 function toggleTheme() {
-
   document.body.classList.toggle("dark");
-
+  localStorage.setItem("snacknest-dark", document.body.classList.contains("dark") ? "1" : "0");
 }
 
-
-// ===================================
-// RENDER CATEGORIES
-// ===================================
+if (localStorage.getItem("snacknest-dark") === "1") {
+  document.body.classList.add("dark");
+}
 
 function renderCategories() {
-
-  categories.innerHTML = "";
-
+  categories.replaceChildren();
   Object.keys(menuData).forEach(category => {
-
-    let button = document.createElement("button");
-
-    button.innerText = category;
-
-    if (category === currentCategory) {
-
-      button.classList.add("active");
-
-    }
-
-    button.onclick = function() {
-
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = category;
+    button.classList.toggle("active", category === currentCategory);
+    button.addEventListener("click", () => {
       currentCategory = category;
-
       renderCategories();
-
       renderMenu();
-
-    };
-
+    });
     categories.appendChild(button);
-
   });
-
 }
-
-
-// ===================================
-// RENDER MENU
-// ===================================
 
 function renderMenu() {
+  menu.replaceChildren();
+  menuData[currentCategory].forEach(([name, price]) => {
+    const row = document.createElement("div");
+    row.className = "menu-item";
 
-  menu.classList.remove("fade-in");
+    const label = document.createElement("span");
+    label.textContent = price === null ? `${name} - Price Pending` : `${name} - ${money(price)}`;
 
-  menu.classList.add("fade-out");
+    const button = document.createElement("button");
+    button.type = "button";
 
-  setTimeout(() => {
+    if (price === null) {
+      button.textContent = "Pending";
+      button.disabled = true;
+    } else {
+      const qty = cart[name]?.qty || 0;
+      button.textContent = qty ? `Add (${qty})` : "Add";
+      button.addEventListener("click", () => addItem(name, price));
+    }
 
-    menu.innerHTML = "";
-
-    menuData[currentCategory].forEach(item => {
-
-      let name = item[0];
-
-      let price = item[1];
-
-      let quantity = cart[name]?.qty || 0;
-
-      let itemDiv = document.createElement("div");
-
-      itemDiv.className = "menu-item";
-
-      let itemName = document.createElement("span");
-
-      if (price === null) {
-
-        itemName.textContent = name + " - Price Pending";
-
-      } else {
-
-        itemName.textContent = name + " - PKR " + price;
-
-      }
-
-      let addButton = document.createElement("button");
-
-      if (price === null) {
-
-        addButton.textContent = "Pending";
-
-        addButton.disabled = true;
-
-      } else {
-
-        addButton.textContent = quantity
-          ? "Add (" + quantity + ")"
-          : "Add";
-
-        addButton.onclick = function() {
-
-          addItem(name, price);
-
-        };
-
-      }
-
-      itemDiv.appendChild(itemName);
-
-      itemDiv.appendChild(addButton);
-
-      menu.appendChild(itemDiv);
-
-    });
-
-    menu.classList.remove("fade-out");
-
-    menu.classList.add("fade-in");
-
-  }, 150);
-
+    row.append(label, button);
+    menu.appendChild(row);
+  });
 }
-
-
-// ===================================
-// ADD ITEM
-// ===================================
 
 function addItem(name, price) {
-
-  if (!cart[name]) {
-
-    cart[name] = {
-      qty: 0,
-      price: price
-    };
-
-  }
-
-  cart[name].qty++;
-
+  if (!cart[name]) cart[name] = {qty: 0, price};
+  cart[name].qty += 1;
   renderBill();
-
   renderMenu();
-
 }
-
-
-// ===================================
-// CUSTOM ITEM
-// ===================================
 
 function addCustomItem() {
-
-  let name = customName.value.trim();
-
-  let price = Number(customPrice.value);
-
+  const name = customName.value.trim();
+  const price = Number(customPrice.value);
   if (!name || !Number.isFinite(price) || price <= 0) {
-
-    alert("Enter valid item name and price!");
-
+    alert("Enter a valid item name and price.");
     return;
-
   }
-
   addItem(name, price);
-
   customName.value = "";
-
   customPrice.value = "";
-
 }
-
-
-// ===================================
-// RENDER BILL
-// ===================================
-
-function renderBill() {
-
-  billItems.innerHTML = "";
-
-  let subtotal = 0;
-
-  for (let name in cart) {
-
-    let item = cart[name];
-
-    let amount = item.qty * item.price;
-
-    subtotal += amount;
-
-    let row = document.createElement("tr");
-
-    let nameCell = document.createElement("td");
-
-    nameCell.className = "item";
-
-    nameCell.textContent = name;
-
-    let qtyCell = document.createElement("td");
-
-    let minusButton = document.createElement("button");
-
-    minusButton.className = "bill-qty-btn";
-
-    minusButton.textContent = "-";
-
-    minusButton.onclick = function() {
-
-      updateQty(name, -1);
-
-    };
-
-    let plusButton = document.createElement("button");
-
-    plusButton.className = "bill-qty-btn";
-
-    plusButton.textContent = "+";
-
-    plusButton.onclick = function() {
-
-      updateQty(name, 1);
-
-    };
-
-    qtyCell.appendChild(minusButton);
-
-    qtyCell.appendChild(document.createTextNode(" " + item.qty + " "));
-
-    qtyCell.appendChild(plusButton);
-
-    let amountCell = document.createElement("td");
-
-    amountCell.textContent = amount;
-
-    row.appendChild(nameCell);
-
-    row.appendChild(qtyCell);
-
-    row.appendChild(amountCell);
-
-    billItems.appendChild(row);
-
-  }
-
-  sub.innerText = subtotal;
-
-  delivery.innerText = deliveryCharge;
-
-  total.innerText = subtotal + deliveryCharge;
-
-
-  // CUSTOMER INFORMATION
-
-  billCustName.innerText = custName.value || "-";
-
-  billCustPhone.innerText = custPhone.value || "-";
-
-  billCustAddress.innerText = custAddress.value || "-";
-
-  billOrderType.innerText = orderType.value || "-";
-
-  billPayment.innerText = paymentMethod.value || "-";
-
-  tokenNo.innerText = token;
-
-}
-
-
-// ===================================
-// UPDATE QUANTITY
-// ===================================
 
 function updateQty(name, change) {
-
   if (!cart[name]) return;
-
   cart[name].qty += change;
-
-  if (cart[name].qty <= 0) {
-
-    delete cart[name];
-
-  }
-
+  if (cart[name].qty <= 0) delete cart[name];
   renderBill();
-
   renderMenu();
-
 }
 
-
-// ===================================
-// DELIVERY CHARGES
-// ===================================
-
-function setDelivery(value, button) {
-
-  deliveryCharge = value;
-
-  document.querySelectorAll(".delivery-btns button")
-    .forEach(btn => btn.classList.remove("active"));
-
-  button.classList.add("active");
-
-  customDelivery.value = "";
-
-  renderBill();
-
-}
-
-
-function applyCustomDelivery() {
-
-  let value = Number(customDelivery.value);
-
-  if (!Number.isFinite(value) || value < 0) {
-
-    alert("Enter a valid delivery charge!");
-
-    return;
-
-  }
-
-  deliveryCharge = value;
-
-  document.querySelectorAll(".delivery-btns button")
-    .forEach(btn => btn.classList.remove("active"));
-
-  renderBill();
-
-}
-
-
-// ===================================
-// CUSTOM TOKEN
-// ===================================
-
-function applyCustomToken() {
-
-  let value = Number(customToken.value);
-
-  if (
-    Number.isInteger(value) &&
-    value >= 0
-  ) {
-
-    token = value;
-
-    localStorage.setItem("token", token);
-
-    renderBill();
-
-  } else {
-
-    alert("Enter a valid token number!");
-
-  }
-
-}
-
-
-// ===================================
-// PRINT BILL
-// ===================================
-
-function printBill() {
-
-  if (Object.keys(cart).length === 0) {
-
-    alert("Please add items first!");
-
-    return;
-
-  }
-
-  renderBill();
-
-  window.print();
-
-  token++;
-
-  localStorage.setItem("token", token);
-
-  clearBill();
-
-}
-
-
-// ===================================
-// WHATSAPP
-// ===================================
-
-function shareWhatsApp() {
-
-  if (Object.keys(cart).length === 0) {
-
-    alert("Please add items first!");
-
-    return;
-
-  }
-
-  let message =
-
-    "*SNACKNEST KITCHEN*\n" +
-
-    "Token #: " + token + "\n" +
-
-    "Date: " + new Date().toLocaleString() + "\n\n" +
-
-    "Customer: " + custName.value + "\n" +
-
-    "Phone: " + custPhone.value + "\n" +
-
-    "Address: " + custAddress.value + "\n" +
-
-    "Order: " + orderType.value + "\n" +
-
-    "Payment: " + paymentMethod.value + "\n\n";
-
+function renderBill() {
+  billItems.replaceChildren();
   let subtotal = 0;
 
-  for (let name in cart) {
-
-    let item = cart[name];
-
-    let amount = item.qty * item.price;
-
+  Object.entries(cart).forEach(([name, item]) => {
+    const amount = item.qty * item.price;
     subtotal += amount;
 
-    message +=
+    const row = document.createElement("tr");
+    const nameCell = document.createElement("td");
+    nameCell.className = "item";
+    nameCell.textContent = name;
 
-      name + " x " + item.qty +
+    const qtyCell = document.createElement("td");
+    const minus = document.createElement("button");
+    minus.className = "bill-qty-btn";
+    minus.type = "button";
+    minus.textContent = "−";
+    minus.setAttribute("aria-label", `Decrease ${name}`);
+    minus.addEventListener("click", () => updateQty(name, -1));
 
-      " = PKR " + amount + "\n";
+    const plus = document.createElement("button");
+    plus.className = "bill-qty-btn";
+    plus.type = "button";
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", `Increase ${name}`);
+    plus.addEventListener("click", () => updateQty(name, 1));
 
-  }
+    qtyCell.append(minus, document.createTextNode(` ${item.qty} `), plus);
 
-  message +=
+    const amountCell = document.createElement("td");
+    amountCell.textContent = amount.toLocaleString("en-PK");
 
-    "\nSubtotal: PKR " + subtotal +
+    row.append(nameCell, qtyCell, amountCell);
+    billItems.appendChild(row);
+  });
 
-    "\nDelivery: PKR " + deliveryCharge +
+  $("sub").textContent = subtotal.toLocaleString("en-PK");
+  $("delivery").textContent = deliveryCharge.toLocaleString("en-PK");
+  $("total").textContent = (subtotal + deliveryCharge).toLocaleString("en-PK");
 
-    "\n*TOTAL: PKR " + (subtotal + deliveryCharge) + "*" +
-
-    "\n\nThank you for ordering from Snacknest Kitchen!";
-
-  let url = "https://wa.me/?text=" + encodeURIComponent(message);
-
-  window.open(url, "_blank");
-
+  $("billCustName").textContent = custName.value.trim() || "-";
+  $("billCustPhone").textContent = custPhone.value.trim() || "-";
+  $("billCustAddress").textContent = custAddress.value.trim() || "-";
+  $("billOrderType").textContent = orderType.value || "-";
+  $("billPayment").textContent = paymentMethod.value || "-";
+  $("tokenNo").textContent = token;
 }
 
-
-// ===================================
-// CLEAR BILL
-// ===================================
-
-function clearBill() {
-
-  cart = {};
-
-  deliveryCharge = 0;
-
-  custName.value = "";
-
-  custPhone.value = "";
-
-  custAddress.value = "";
-
+function setDelivery(value, button) {
+  deliveryCharge = value;
+  document.querySelectorAll(".delivery-btns button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
   customDelivery.value = "";
-
-  customToken.value = "";
-
-  customName.value = "";
-
-  customPrice.value = "";
-
-  document.querySelectorAll(".delivery-btns button")
-    .forEach(btn => btn.classList.remove("active"));
-
   renderBill();
-
-  renderMenu();
-
 }
 
+function applyCustomDelivery() {
+  const value = Number(customDelivery.value);
+  if (!Number.isFinite(value) || value < 0) {
+    alert("Enter a valid delivery charge.");
+    return;
+  }
+  deliveryCharge = value;
+  document.querySelectorAll(".delivery-btns button").forEach(b => b.classList.remove("active"));
+  renderBill();
+}
 
-// ===================================
-// CUSTOMER LIVE UPDATE
-// ===================================
+function applyCustomToken() {
+  const value = Number(customToken.value);
+  if (!Number.isInteger(value) || value < 1) {
+    alert("Enter a valid token number (1 or higher).");
+    return;
+  }
+  token = value;
+  localStorage.setItem("snacknest-token", String(token));
+  renderBill();
+}
 
-[
-  custName,
-  custPhone,
-  custAddress,
-  orderType,
-  paymentMethod
-].forEach(element => {
+let pendingPrintedOrder = false;
 
-  element.addEventListener("input", renderBill);
+function printBill() {
+  if (Object.keys(cart).length === 0) {
+    alert("Please add items before printing.");
+    return;
+  }
+  renderBill();
+  pendingPrintedOrder = true;
+  window.print();
+}
 
-  element.addEventListener("change", renderBill);
-
+window.addEventListener("afterprint", () => {
+  if (!pendingPrintedOrder) return;
+  pendingPrintedOrder = false;
+  token += 1;
+  localStorage.setItem("snacknest-token", String(token));
+  clearBill();
 });
 
-</script>
+function shareWhatsApp() {
+  if (Object.keys(cart).length === 0) {
+    alert("Please add items before sharing.");
+    return;
+  }
 
+  let subtotal = 0;
+  let message = `*SNACKNEST KITCHEN*\nToken #: ${token}\nDate: ${new Date().toLocaleString()}\n\n`;
+  message += `Customer: ${custName.value}\nPhone: ${custPhone.value}\nAddress: ${custAddress.value}\n`;
+  message += `Order: ${orderType.value}\nPayment: ${paymentMethod.value}\n\n`;
+
+  Object.entries(cart).forEach(([name, item]) => {
+    const amount = item.qty * item.price;
+    subtotal += amount;
+    message += `${name} x ${item.qty} = PKR ${amount}\n`;
+  });
+
+  message += `\nSubtotal: PKR ${subtotal}\nDelivery: PKR ${deliveryCharge}\n*TOTAL: PKR ${subtotal + deliveryCharge}*\n\nThank you for ordering from Snacknest Kitchen!`;
+
+  window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank", "noopener");
+}
+
+function clearBill() {
+  cart = {};
+  deliveryCharge = 0;
+  custName.value = "";
+  custPhone.value = "";
+  custAddress.value = "";
+  customDelivery.value = "";
+  customToken.value = "";
+  customName.value = "";
+  customPrice.value = "";
+  document.querySelectorAll(".delivery-btns button").forEach(b => b.classList.remove("active"));
+  renderBill();
+  renderMenu();
+}
+
+[custName, custPhone, custAddress, orderType, paymentMethod].forEach(element => {
+  element.addEventListener("input", renderBill);
+  element.addEventListener("change", renderBill);
+});
+
+$("billDate").textContent = new Date().toLocaleString();
+renderCategories();
+renderMenu();
+renderBill();
+setInterval(updateDateTime, 1000);
+
+// PWA install prompt (supported Chromium browsers)
+let deferredInstallPrompt = null;
+const installBtn = $("installBtn");
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installBtn.style.display = "inline-block";
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installBtn.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+  deferredInstallPrompt = null;
+});
+
+// iOS installation guidance
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+if (isIOS && !isStandalone) $("iosInstallNote").style.display = "block";
+
+// Service worker registration
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service worker registration failed:", error));
+  });
+}
+</script>
 </body>
 </html>
