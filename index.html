@@ -258,39 +258,25 @@ button.action {
 }
 
 /* DISCOUNT BUTTONS */
-
 .discount-btns {
   display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:7px;
-  margin:10px 0;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
 }
 
 .discount-btns button {
-  padding:10px 5px;
-  border:1px solid var(--primary);
-  border-radius:7px;
-  background:#fff;
-  color:#e76f00;
+  padding:9px 4px;
+  border:0;
+  border-radius:6px;
+  background:#ddd;
+  color:#111;
   font-weight:700;
   cursor:pointer;
-  font-size:12px;
 }
 
 .discount-btns button.active {
   background:var(--primary);
   color:white;
-}
-
-.discount-reset {
-  width:100%;
-  padding:9px;
-  border:0;
-  border-radius:7px;
-  background:#ddd;
-  color:#111;
-  font-weight:600;
-  cursor:pointer;
 }
 
 .gallery-section {
@@ -332,7 +318,6 @@ footer {
 @media(max-width:480px) {
   header {flex-direction:column;}
   .category-menu button {padding:10px 14px;}
-  .discount-btns {grid-template-columns:repeat(4,1fr);}
 }
 
 @media print {
@@ -455,9 +440,8 @@ footer {
         <td id="sub">0</td>
       </tr>
 
-      <!-- NEW DISCOUNT ROW -->
       <tr>
-        <td colspan="2">Discount (<span id="discountPercent">0</span>%)</td>
+        <td colspan="2">Discount (<span id="discountPercentLabel">0</span>%)</td>
         <td id="discountAmount">0</td>
       </tr>
 
@@ -481,6 +465,36 @@ footer {
     <p>Musharaf Colony, Karachi</p>
   </div>
 
+  <!-- DISCOUNT SYSTEM -->
+  <div class="section">
+    <h4>Customer Discount</h4>
+
+    <p style="font-size:11px;margin:0 0 8px;">
+      Discount applies only to food items subtotal.
+      Delivery charges are not discounted.
+    </p>
+
+    <div class="discount-btns">
+
+      <button onclick="setDiscount(5,this)">5%</button>
+      <button onclick="setDiscount(10,this)">10%</button>
+      <button onclick="setDiscount(15,this)">15%</button>
+      <button onclick="setDiscount(20,this)">20%</button>
+      <button onclick="setDiscount(25,this)">25%</button>
+
+      <button onclick="setDiscount(30,this)">30%</button>
+      <button onclick="setDiscount(35,this)">35%</button>
+      <button onclick="setDiscount(40,this)">40%</button>
+      <button onclick="setDiscount(45,this)">45%</button>
+      <button onclick="setDiscount(50,this)">50%</button>
+
+    </div>
+
+    <button class="action clear" onclick="removeDiscount()">
+      Remove Discount
+    </button>
+  </div>
+
   <!-- DELIVERY -->
   <div class="section">
     <h4>Delivery Charges</h4>
@@ -497,37 +511,6 @@ footer {
     <button class="action print" onclick="applyCustomDelivery()">
       Apply Delivery
     </button>
-  </div>
-
-  <!-- NEW DISCOUNT SECTION -->
-  <div class="section">
-
-    <h4>Customer Discount</h4>
-
-    <p style="font-size:12px;">
-      Select discount percentage on food items only.
-      Delivery charges are excluded.
-    </p>
-
-    <div class="discount-btns">
-
-      <button onclick="setDiscount(5,this)">5%</button>
-      <button onclick="setDiscount(10,this)">10%</button>
-      <button onclick="setDiscount(15,this)">15%</button>
-      <button onclick="setDiscount(20,this)">20%</button>
-      <button onclick="setDiscount(25,this)">25%</button>
-      <button onclick="setDiscount(30,this)">30%</button>
-      <button onclick="setDiscount(35,this)">35%</button>
-      <button onclick="setDiscount(40,this)">40%</button>
-      <button onclick="setDiscount(45,this)">45%</button>
-      <button onclick="setDiscount(50,this)">50%</button>
-
-    </div>
-
-    <button class="discount-reset" onclick="resetDiscount()">
-      Remove Discount
-    </button>
-
   </div>
 
   <!-- CUSTOM ITEM -->
@@ -552,6 +535,7 @@ footer {
 <!-- GALLERY -->
 <div class="gallery-section">
   <h3>Gallery</h3>
+
   <div class="gallery-grid">
     <img src="images/png1" alt="Image 1">
     <img src="images/png2" alt="Image 2">
@@ -560,6 +544,7 @@ footer {
     <img src="images/png5" alt="Image 5">
     <img src="images/png6" alt="Image 6">
   </div>
+
 </div>
 
 <footer>
@@ -601,11 +586,11 @@ const billDate = document.getElementById("billDate");
 const billItems = document.getElementById("billItems");
 
 const sub = document.getElementById("sub");
+const discountPercentLabel = document.getElementById("discountPercentLabel");
+const discountAmountCell = document.getElementById("discountAmount");
+
 const delivery = document.getElementById("delivery");
 const total = document.getElementById("total");
-
-const discountPercent = document.getElementById("discountPercent");
-const discountAmount = document.getElementById("discountAmount");
 
 const tokenNo = document.getElementById("tokenNo");
 
@@ -656,8 +641,7 @@ let cart = {};
 
 let deliveryCharge = 0;
 
-// NEW DISCOUNT VARIABLE
-let discountRate = 0;
+let discountPercent = 0;
 
 // ===================================
 // INITIALIZE
@@ -860,21 +844,21 @@ function renderBill() {
 
   }
 
-  // DISCOUNT CALCULATION
-  // Discount applies only to item subtotal.
-  // Delivery charges are not discounted.
+  // Calculate discount on subtotal only.
+  // Delivery charges remain unchanged.
 
-  let discountValue = Math.round(
-    subtotal * discountRate / 100
+  let discountAmount = Math.round(
+    subtotal * discountPercent / 100
   );
 
-  let finalTotal = subtotal - discountValue + deliveryCharge;
+  let finalTotal = subtotal - discountAmount + deliveryCharge;
 
   sub.innerText = subtotal;
 
-  discountPercent.innerText = discountRate;
+  discountPercentLabel.innerText = discountPercent;
 
-  discountAmount.innerText = discountValue;
+  discountAmountCell.innerText =
+    discountAmount > 0 ? "-" + discountAmount : "0";
 
   delivery.innerText = deliveryCharge;
 
@@ -906,6 +890,34 @@ function updateQty(name,change) {
 
   renderBill();
   renderMenu();
+
+}
+
+// ===================================
+// DISCOUNT SYSTEM
+// ===================================
+
+function setDiscount(percent,button) {
+
+  discountPercent = percent;
+
+  document.querySelectorAll(".discount-btns button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  button.classList.add("active");
+
+  renderBill();
+
+}
+
+function removeDiscount() {
+
+  discountPercent = 0;
+
+  document.querySelectorAll(".discount-btns button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  renderBill();
 
 }
 
@@ -950,41 +962,158 @@ function applyCustomDelivery() {
 }
 
 // ===================================
-// DISCOUNT SYSTEM
-// ===================================
-
-function setDiscount(percent,button) {
-
-  discountRate = percent;
-
-  document.querySelectorAll(".discount-btns button")
-    .forEach(btn => btn.classList.remove("active"));
-
-  button.classList.add("active");
-
-  renderBill();
-
-}
-
-// ===================================
-// RESET DISCOUNT
-// ===================================
-
-function resetDiscount() {
-
-  discountRate = 0;
-
-  document.querySelectorAll(".discount-btns button")
-    .forEach(btn => btn.classList.remove("active"));
-
-  renderBill();
-
-}
-
-// ===================================
 // CUSTOM TOKEN
 // ===================================
 
 function applyCustomToken() {
 
-  let value = Number(custom
+  let value = Number(customToken.value);
+
+  if(Number.isInteger(value) &&
+     value >= 0 && customToken.value !== "") {
+
+    token = value;
+
+    localStorage.setItem("token",token);
+
+    renderBill();
+
+  } else {
+
+    alert("Enter a valid token number!");
+
+  }
+
+}
+
+// ===================================
+// PRINT BILL
+// ===================================
+
+function printBill() {
+
+  if(Object.keys(cart).length === 0) {
+    alert("Please add items first!");
+    return;
+  }
+
+  renderBill();
+
+  window.print();
+
+  token++;
+
+  localStorage.setItem("token",token);
+
+  clearBill();
+
+}
+
+// ===================================
+// WHATSAPP
+// ===================================
+
+function shareWhatsApp() {
+
+  if(Object.keys(cart).length === 0) {
+    alert("Please add items first!");
+    return;
+  }
+
+  let subtotal = Number(sub.innerText);
+
+  let discountAmount = Math.round(
+    subtotal * discountPercent / 100
+  );
+
+  let finalTotal = subtotal - discountAmount + deliveryCharge;
+
+  let message =
+    "*SNACKNEST KITCHEN*\n" +
+    "Token #: " + token + "\n" +
+    "Date: " + new Date().toLocaleString() + "\n\n" +
+    "Customer: " + (custName.value || "-") + "\n" +
+    "Phone: " + (custPhone.value || "-") + "\n" +
+    "Address: " + (custAddress.value || "-") + "\n" +
+    "Order Type: " + orderType.value + "\n" +
+    "Payment: " + paymentMethod.value + "\n\n" +
+    "*ORDER DETAILS*\n";
+
+  for(let name in cart) {
+
+    let item = cart[name];
+
+    message += name + " x " + item.qty +
+      " = PKR " + (item.qty * item.price) + "\n";
+
+  }
+
+  message +=
+    "\nSubtotal: PKR " + subtotal +
+    "\nDiscount (" + discountPercent + "%): -PKR " + discountAmount +
+    "\nDelivery: PKR " + deliveryCharge +
+    "\n*TOTAL: PKR " + finalTotal + "*" +
+    "\n\nThank you for your order!" +
+    "\nSnacknest Kitchen";
+
+  let whatsappURL =
+    "https://wa.me/?text=" + encodeURIComponent(message);
+
+  window.open(whatsappURL,"_blank");
+
+}
+
+// ===================================
+// CLEAR BILL
+// ===================================
+
+function clearBill() {
+
+  cart = {};
+
+  deliveryCharge = 0;
+
+  discountPercent = 0;
+
+  custName.value = "";
+  custPhone.value = "";
+  custAddress.value = "";
+
+  customDelivery.value = "";
+  customToken.value = "";
+
+  customName.value = "";
+  customPrice.value = "";
+
+  document.querySelectorAll(".delivery-btns button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  document.querySelectorAll(".discount-btns button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  renderBill();
+  renderMenu();
+
+}
+
+// ===================================
+// UPDATE BILL ON CUSTOMER INPUT
+// ===================================
+
+[
+  custName,
+  custPhone,
+  custAddress,
+  orderType,
+  paymentMethod
+].forEach(element => {
+
+  element.addEventListener("input",renderBill);
+  element.addEventListener("change",renderBill);
+
+});
+
+</script>
+
+</body>
+</html>
