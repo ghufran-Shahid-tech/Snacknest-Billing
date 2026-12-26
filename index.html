@@ -1117,6 +1117,23 @@ function clearBill() {
 });
 
 </script>
+    <!-- Your existing JavaScript and code -->
 
+    <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", {
+          scope: "./"
+        }).then(registration => {
+          console.log("Snacknest Offline Ready");
+        }).catch(error => {
+          console.error("Service Worker Error:", error);
+        });
+      });
+    }
+    </script>
+
+</body>
+</html>
 </body>
 </html>
